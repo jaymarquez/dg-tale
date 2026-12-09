@@ -193,9 +193,9 @@
   <script>
     // === CONFIGURATION ===
     const PRESETS = [
-      "Where are you going?!",
+      "Where are you going next?",
       "Don't let this be the end of your era!",
-      "Who could ever replace you?!",
+      "We will miss you dearly!",
       "Please dont go!😭🙏"
     ];
 
@@ -230,12 +230,12 @@
     document.documentElement.style.setProperty("--accent", config.accent);
     document.title = `Share to ${config.name} — ${config.primaryTag}`;
     document.getElementById("platformBadge").textContent = config.name;
-    document.getElementById("pageTitle").textContent = `Celebrate Diana Gutiérrez's Next Chapter`;
+    document.getElementById("pageTitle").textContent = `Wish Diana Gutiérrez a Farewell from WISN 12 News`;
     document.getElementById("instructionsText").textContent =
       `Tap a caption below to copy it with tags, then paste it into your ${config.name}.`;
+    document.getElementById("tipNote").textContent = config.tip;
     document.getElementById("lockedHandlesDisplay").textContent = config.handles;
     document.getElementById("customBtn").textContent = config.buttonLabel;
-    document.getElementById("tipNote").textContent = config.tip;
 
     // Render preset buttons
     const presetContainer = document.getElementById("presetContainer");
