@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Share to Story - @nickyPop</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --text: #f4f6fb;
+      --muted: #9aa3b2;
+      --border: #2a2f3d;
+      --accent: #e1306c; /* Default Instagram accent */
+      --accent-hover: #c12358;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+    .container {
+      width: 100%;
+      max-width: 440px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 22px;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    p.subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 20px 0 10px;
+    }
+    .caption-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    button.preset-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    button.preset-btn:active {
+      transform: scale(0.98);
+      border-color: var(--accent);
+    }
+    .handles-preview {
+      display: block;
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .custom-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      padding: 10px 12px;
+      resize: vertical;
+      min-height: 76px;
+      margin-bottom: 8px;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .locked-tags {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .locked-tags span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    button.primary-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary-btn:active {
+      opacity: 0.9;
+    }
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #10b981;
+      color: #06281e;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge" id="platformBadge">Instagram Story</div>
+      <h1>Celebrate @nickyPop's Next Chapter</h1>
+      <p class="subtitle" id="instructionsText">
+        Tap a caption below to copy it with tags, then paste it into your Instagram Story.
+      </p>
+    </header>
+
+    <div class="section-label">1. Tap a Ready-to-Use Caption</div>
+    <div class="caption-list" id="presetContainer"></div>
+
+    <div class="section-label">2. Or Write Your Own Custom Caption</div>
+    <div class="custom-box">
+      <textarea id="customInput" placeholder="Write your farewell message here..."></textarea>
+      <div class="locked-tags">Auto-tagged at the end: <span>@nickyPop @collegeLife</span></div>
+      <button class="primary-btn" id="customBtn">Copy Custom &amp; Open Story</button>
+    </div>
+  </div>
+
+  <div id="toast">Copied! Opening app...</div>
+
+  <script>
+    // === CONFIGURATION ===
+    const HANDLES = "@nickyPop @collegeLife";
+
+    const PRESETS = [
+      "Where are you going?!",
+      "End of an era! Wishing you the absolute best on what’s next!",
+      "Big moves ahead—thanks for everything you brought to the team!",
+      "Cheers to new beginnings and big adventures ahead!"
+    ];
+
+    // Detect platform from URL query (?platform=facebook or ?platform=instagram)
+    const params = new URLSearchParams(window.location.search);
+    const rawPlatform = (params.get("platform") || "instagram").toLowerCase();
+    const isFacebook = rawPlatform === "facebook" || rawPlatform === "fb";
+
+    const config = isFacebook
+      ? {
+          name: "Facebook Story",
+          accent: "#1877f2",
+          deepLink: "fb://composer",
+          webFallback: "https://www.facebook.com/",
+          buttonLabel: "Copy Custom & Open Facebook"
+        }
+      : {
+          name: "Instagram Story",
+          accent: "#e1306c",
+          deepLink: "instagram://story-camera",
+          webFallback: "https://www.instagram.com/",
+          buttonLabel: "Copy Custom & Open Instagram"
+        };
+
+    // Apply platform theme and labels
+    document.documentElement.style.setProperty("--accent", config.accent);
+    document.getElementById("platformBadge").textContent = config.name;
+    document.getElementById("instructionsText").textContent =
+      `Tap a caption below to copy it with tags, then paste it into your ${config.name}.`;
+    document.getElementById("customBtn").textContent = config.buttonLabel;
+
+    // Render preset buttons
+    const presetContainer = document.getElementById("presetContainer");
+    PRESETS.forEach((text) => {
+      const btn = document.createElement("button");
+      btn.className = "preset-btn";
+      btn.type = "button";
+
+      const msgSpan = document.createElement("span");
+      msgSpan.textContent = text;
+
+      const handleSpan = document.createElement("span");
+      handleSpan.className = "handles-preview";
+      handleSpan.textContent = HANDLES;
+
+      btn.appendChild(msgSpan);
+      btn.appendChild(handleSpan);
+      btn.addEventListener("click", () => copyAndLaunch(`${text} ${HANDLES}`));
+      presetContainer.appendChild(btn);
+    });
+
+    // Handle custom caption button
+    document.getElementById("customBtn").addEventListener("click", () => {
+      const userText = document.getElementById("customInput").value.trim();
+      const finalCaption = userText ? `${userText} ${HANDLES}` : HANDLES;
+      copyAndLaunch(finalCaption);
+    });
+
+    // Copy to clipboard + trigger native app deep link
+    async function copyAndLaunch(fullText) {
+      try {
+        await navigator.clipboard.writeText(fullText);
+      } catch (err) {
+        // Fallback for older mobile webviews
+        const temp = document.createElement("textarea");
+        temp.value = fullText;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+      }
+
+      const toast = document.getElementById("toast");
+      toast.textContent = `Copied! Opening ${config.name}...`;
+      toast.classList.add("show");
+
+      setTimeout(() => {
+        toast.classList.remove("show");
+        window.location.href = config.deepLink;
+
+        // If user does not have the app installed, fall back to mobile web after 1.8s
+        setTimeout(() => {
+          if (!document.hidden) {
+            window.location.href = config.webFallback;
+          }
+        }, 1800);
+      }, 650);
+    }
+  </script>
+</body>
+</html>
