@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Share to Story - @nickyPop</title>
+  <title>Share to Story — Diana Gutiérrez</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -11,8 +11,7 @@
       --text: #f4f6fb;
       --muted: #9aa3b2;
       --border: #2a2f3d;
-      --accent: #e1306c; /* Default Instagram accent */
-      --accent-hover: #c12358;
+      --accent: #e1306c;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -138,6 +137,13 @@
     button.primary-btn:active {
       opacity: 0.9;
     }
+    .tip-note {
+      margin-top: 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+    }
     #toast {
       position: fixed;
       bottom: 24px;
@@ -163,9 +169,9 @@
   <div class="container">
     <header>
       <div class="badge" id="platformBadge">Instagram Story</div>
-      <h1>Celebrate @nickyPop's Next Chapter</h1>
+      <h1 id="pageTitle">Celebrate @Diana Gutiérrez's Next Chapter</h1>
       <p class="subtitle" id="instructionsText">
-        Tap a caption below to copy it with tags, then paste it into your Instagram Story.
+        Tap a caption below to copy it with tags, then paste it into your Story.
       </p>
     </header>
 
@@ -175,17 +181,17 @@
     <div class="section-label">2. Or Write Your Own Custom Caption</div>
     <div class="custom-box">
       <textarea id="customInput" placeholder="Write your farewell message here..."></textarea>
-      <div class="locked-tags">Auto-tagged at the end: <span>@nickyPop @collegeLife</span></div>
+      <div class="locked-tags">Auto-tagged at the end: <span id="lockedHandlesDisplay"></span></div>
       <button class="primary-btn" id="customBtn">Copy Custom &amp; Open Story</button>
     </div>
+
+    <p class="tip-note" id="tipNote"></p>
   </div>
 
   <div id="toast">Copied! Opening app...</div>
 
   <script>
     // === CONFIGURATION ===
-    const HANDLES = "@nickyPop @collegeLife";
-
     const PRESETS = [
       "Where are you going?!",
       "End of an era! Wishing you the absolute best on what’s next!",
@@ -201,25 +207,35 @@
     const config = isFacebook
       ? {
           name: "Facebook Story",
+          primaryTag: "@dgutierreztv",
+          handles: "@dgutierreztv @wisn12",
           accent: "#1877f2",
           deepLink: "fb://composer",
           webFallback: "https://www.facebook.com/",
-          buttonLabel: "Copy Custom & Open Facebook"
+          buttonLabel: "Copy Custom & Open Facebook",
+          tip: "Tip: After pasting in Facebook Stories, tap each @name suggestion above your keyboard so the Page links are clickable."
         }
       : {
           name: "Instagram Story",
+          primaryTag: "@dgutierreztv",
+          handles: "@dgutierreztv @wisn12news",
           accent: "#e1306c",
           deepLink: "instagram://story-camera",
           webFallback: "https://www.instagram.com/",
-          buttonLabel: "Copy Custom & Open Instagram"
+          buttonLabel: "Copy Custom & Open Instagram",
+          tip: "Tip: After pasting in Instagram Stories, tap the @mention suggestion above your keyboard (or use the @MENTION sticker) so the tags are clickable."
         };
 
     // Apply platform theme and labels
     document.documentElement.style.setProperty("--accent", config.accent);
+    document.title = `Share to ${config.name} — ${config.primaryTag}`;
     document.getElementById("platformBadge").textContent = config.name;
+    document.getElementById("pageTitle").textContent = `Celebrate ${config.primaryTag}'s Next Chapter`;
     document.getElementById("instructionsText").textContent =
       `Tap a caption below to copy it with tags, then paste it into your ${config.name}.`;
+    document.getElementById("lockedHandlesDisplay").textContent = config.handles;
     document.getElementById("customBtn").textContent = config.buttonLabel;
+    document.getElementById("tipNote").textContent = config.tip;
 
     // Render preset buttons
     const presetContainer = document.getElementById("presetContainer");
@@ -233,18 +249,18 @@
 
       const handleSpan = document.createElement("span");
       handleSpan.className = "handles-preview";
-      handleSpan.textContent = HANDLES;
+      handleSpan.textContent = config.handles;
 
       btn.appendChild(msgSpan);
       btn.appendChild(handleSpan);
-      btn.addEventListener("click", () => copyAndLaunch(`${text} ${HANDLES}`));
+      btn.addEventListener("click", () => copyAndLaunch(`${text} ${config.handles}`));
       presetContainer.appendChild(btn);
     });
 
     // Handle custom caption button
     document.getElementById("customBtn").addEventListener("click", () => {
       const userText = document.getElementById("customInput").value.trim();
-      const finalCaption = userText ? `${userText} ${HANDLES}` : HANDLES;
+      const finalCaption = userText ? `${userText} ${config.handles}` : config.handles;
       copyAndLaunch(finalCaption);
     });
 
@@ -253,7 +269,6 @@
       try {
         await navigator.clipboard.writeText(fullText);
       } catch (err) {
-        // Fallback for older mobile webviews
         const temp = document.createElement("textarea");
         temp.value = fullText;
         temp.style.position = "fixed";
@@ -273,7 +288,6 @@
         toast.classList.remove("show");
         window.location.href = config.deepLink;
 
-        // If user does not have the app installed, fall back to mobile web after 1.8s
         setTimeout(() => {
           if (!document.hidden) {
             window.location.href = config.webFallback;
